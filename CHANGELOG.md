@@ -1,5 +1,15 @@
 # Changelog
 
+## v3.3.0
+
+### New
+
+* wheelZoom option to disable mouse-wheel
+
+### Chore
+
+- Node 20 as minimum for dev dependencies 
+
 ## v3.2.1
 
 ### Fixed
