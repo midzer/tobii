@@ -282,6 +282,7 @@ The following options are available:
 | keyboard | bool | true | Allow keyboard navigation. |
 | zoom | bool | false | Display zoom icon. |
 | zoomText | string | "inline svg" | Text or HTML for the zoom icon. |
+| wheelZoom | bool | true | Zoom images with the mouse wheel. Set it to `false` to let the wheel scroll, e.g. long captions. |
 | docClose | bool | true | Click outside to close Tobii. |
 | swipeClose | bool | true | Swipe up to close Tobii. |
 | draggable | bool | true | Use dragging and touch swiping. |
