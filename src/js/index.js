@@ -1331,7 +1331,7 @@ export default function Tobii (userOptions) {
     if (isOpen()) close()
 
     Object.values(groups).forEach(group =>
-      group.gallery.forEach(remove)
+      [...group.gallery].forEach(remove)
     )
 
     groups = {}
