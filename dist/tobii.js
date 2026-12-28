@@ -458,7 +458,7 @@ class YoutubeType {
  * Tobii
  *
  * @author midzer
- * @version 3.3.0
+ * @version 3.3.1
  * @url https://github.com/midzer/tobii
  *
  * MIT License
@@ -1782,9 +1782,10 @@ function Tobii (userOptions) {
   const reset = () => {
     if (isOpen()) close();
 
-    Object.values(groups).forEach(group =>
-      group.gallery.forEach(remove)
-    );
+    Object.values(groups).forEach(group => {
+      [...group.gallery].forEach(remove);
+      group.slider.remove();
+    });
 
     groups = {};
     activeGroup = null;
