@@ -1,10 +1,17 @@
 # Changelog
 
+## v3.3.1
+
+### Fixed
+
+- reset() removes only every other slide
+- empty slider div after reset()
+
 ## v3.3.0
 
 ### New
 
-* wheelZoom option to disable mouse-wheel
+- wheelZoom option to disable mouse-wheel
 
 ### Chore
 
