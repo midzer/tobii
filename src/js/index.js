@@ -228,10 +228,7 @@ export default function Tobii (userOptions) {
       }
 
       window.onYouTubePlayerAPIReady = () => {
-        WAITING_ELS.forEach((waitingEl) => {
-          add(waitingEl)
-        })
-
+        WAITING_ELS.splice(0).forEach(add)
         isYouTubeDependencyLoaded = true
       }
     } else {
@@ -339,6 +336,12 @@ export default function Tobii (userOptions) {
    * @param {HTMLElement} el - Element to remove
    */
   const remove = (el) => {
+    const waitingIndex = WAITING_ELS.indexOf(el)
+    if (waitingIndex !== -1) {
+      WAITING_ELS.splice(waitingIndex, 1)
+      return
+    }
+
     const GROUP_NAME = getGroupName(el)
 
     // Check if element exists
@@ -1329,6 +1332,7 @@ export default function Tobii (userOptions) {
    */
   const reset = () => {
     if (isOpen()) close()
+    WAITING_ELS.length = 0
 
     Object.values(groups).forEach(group => {
       [...group.gallery].forEach(remove)

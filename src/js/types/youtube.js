@@ -13,7 +13,9 @@ class YoutubeType {
     // Add iframePlaceholder to container
     container.appendChild(IFRAME_PLACEHOLDER)
 
-    this.PLAYER[this.playerId] = new window.YT.Player(IFRAME_PLACEHOLDER, {
+    const state = { ready: false, pending: false }
+    this.PLAYER[this.playerId] = state
+    state.player = new window.YT.Player(IFRAME_PLACEHOLDER, {
       host: 'https://www.youtube-nocookie.com',
       height: el.getAttribute('data-height') || '360',
       width: el.getAttribute('data-width') || '640',
@@ -22,6 +24,12 @@ class YoutubeType {
         controls: el.getAttribute('data-controls') || 1,
         rel: 0,
         playsinline: 1
+      },
+      events: {
+        onReady: () => {
+          state.ready = true
+          if (state.pending) this.onLoad(container)
+        }
       }
     })
 
@@ -45,7 +53,11 @@ class YoutubeType {
   }
 
   onLoad (container) {
-    const player = this.PLAYER[container.getAttribute('data-player')]
+    const state = this.PLAYER[container.getAttribute('data-player')]
+    state.pending = !state.ready
+    if (!state.ready) return
+
+    const player = state.player
     const start = container.getAttribute('data-start')
     if (start !== null) {
       player.seekTo(Number(start), true)
@@ -54,19 +66,21 @@ class YoutubeType {
   }
 
   onLeave (container) {
-    if (this.PLAYER[container.getAttribute('data-player')].getPlayerState() === 1) {
-      this.PLAYER[container.getAttribute('data-player')].pauseVideo()
+    const state = this.PLAYER[container.getAttribute('data-player')]
+    state.pending = false
+    if (state.ready && state.player.getPlayerState() === 1) {
+      state.player.pauseVideo()
     }
   }
 
   onCleanup (container) {
-    if (this.PLAYER[container.getAttribute('data-player')].getPlayerState() === 1) {
-      this.PLAYER[container.getAttribute('data-player')].pauseVideo()
-    }
+    this.onLeave(container)
   }
 
   onReset () {
-    // Nothing
+    this.PLAYER.forEach(state => { state.pending = false })
+    this.PLAYER.length = 0
+    this.playerId = 0
   }
 }
 
