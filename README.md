@@ -222,6 +222,7 @@ In both ways, the attribute `data-type` with the value `youtube` is required.
 
 #### Optional attributes
 
+- `data-start` sets the playback position each time the slide opens. Use whole seconds, such as `data-start="90"` for 1:30 or `data-start="0"` to restart from the beginning. Missing or invalid values preserve the usual resume behavior.
 - `data-controls` indicates whether the video player controls are displayed: `0` do not display and `1` display controls in the player.
 - `data-height` set the height and `data-width` the width of the player. I recommend using an external library for responsive iframes.
 
@@ -304,6 +305,7 @@ The following options are available:
 | --- | --- |
 | data-type | Sets media type. Possible values: `html`,`iframe`,`youtube`. |
 | data-id | Required for YouTube media type. |
+| data-start | Optional YouTube start time in non-negative whole seconds. |
 | data-target | Can be used to set target for "iframe" and "html" types. |
 | data-group | Set custom group |
 | data-width | Set container width for iframe or YouTube types. |
