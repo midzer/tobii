@@ -405,7 +405,9 @@ class YoutubeType {
     // Add iframePlaceholder to container
     container.appendChild(IFRAME_PLACEHOLDER);
 
-    this.PLAYER[this.playerId] = new window.YT.Player(IFRAME_PLACEHOLDER, {
+    const state = { ready: false, pending: false };
+    this.PLAYER[this.playerId] = state;
+    state.player = new window.YT.Player(IFRAME_PLACEHOLDER, {
       host: 'https://www.youtube-nocookie.com',
       height: el.getAttribute('data-height') || '360',
       width: el.getAttribute('data-width') || '640',
@@ -414,11 +416,22 @@ class YoutubeType {
         controls: el.getAttribute('data-controls') || 1,
         rel: 0,
         playsinline: 1
+      },
+      events: {
+        onReady: () => {
+          state.ready = true;
+          if (state.pending) this.onLoad(container);
+        }
       }
     });
 
     // Set player ID
     container.setAttribute('data-player', this.playerId);
+
+    const start = el.getAttribute('data-start');
+    if (/^\d+$/.test(start) && Number.isSafeInteger(Number(start))) {
+      container.setAttribute('data-start', start);
+    }
 
     // Register type
     container.setAttribute('data-type', 'youtube');
@@ -432,23 +445,34 @@ class YoutubeType {
   }
 
   onLoad (container) {
-    this.PLAYER[container.getAttribute('data-player')].playVideo();
+    const state = this.PLAYER[container.getAttribute('data-player')];
+    state.pending = !state.ready;
+    if (!state.ready) return
+
+    const player = state.player;
+    const start = container.getAttribute('data-start');
+    if (start !== null) {
+      player.seekTo(Number(start), true);
+    }
+    player.playVideo();
   }
 
   onLeave (container) {
-    if (this.PLAYER[container.getAttribute('data-player')].getPlayerState() === 1) {
-      this.PLAYER[container.getAttribute('data-player')].pauseVideo();
+    const state = this.PLAYER[container.getAttribute('data-player')];
+    state.pending = false;
+    if (state.ready && state.player.getPlayerState() === 1) {
+      state.player.pauseVideo();
     }
   }
 
   onCleanup (container) {
-    if (this.PLAYER[container.getAttribute('data-player')].getPlayerState() === 1) {
-      this.PLAYER[container.getAttribute('data-player')].pauseVideo();
-    }
+    this.onLeave(container);
   }
 
   onReset () {
-    // Nothing
+    this.PLAYER.forEach(state => { state.pending = false; });
+    this.PLAYER.length = 0;
+    this.playerId = 0;
   }
 }
 
@@ -456,7 +480,7 @@ class YoutubeType {
  * Tobii
  *
  * @author midzer
- * @version 3.3.1
+ * @version 3.4.0
  * @url https://github.com/midzer/tobii
  *
  * MIT License
@@ -678,10 +702,7 @@ function Tobii (userOptions) {
       }
 
       window.onYouTubePlayerAPIReady = () => {
-        WAITING_ELS.forEach((waitingEl) => {
-          add(waitingEl);
-        });
-
+        WAITING_ELS.splice(0).forEach(add);
         isYouTubeDependencyLoaded = true;
       };
     } else {
@@ -789,6 +810,12 @@ function Tobii (userOptions) {
    * @param {HTMLElement} el - Element to remove
    */
   const remove = (el) => {
+    const waitingIndex = WAITING_ELS.indexOf(el);
+    if (waitingIndex !== -1) {
+      WAITING_ELS.splice(waitingIndex, 1);
+      return
+    }
+
     const GROUP_NAME = getGroupName(el);
 
     // Check if element exists
@@ -1779,6 +1806,7 @@ function Tobii (userOptions) {
    */
   const reset = () => {
     if (isOpen()) close();
+    WAITING_ELS.length = 0;
 
     Object.values(groups).forEach(group => {
       [...group.gallery].forEach(remove);
