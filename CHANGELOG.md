@@ -1,5 +1,11 @@
 # Changelog
 
+## v3.4.0
+
+### New
+
+- Support per-slide YouTube start times with data-start
+
 ## v3.3.1
 
 ### Fixed

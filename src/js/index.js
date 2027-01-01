@@ -2,7 +2,7 @@
  * Tobii
  *
  * @author midzer
- * @version 3.3.1
+ * @version 3.4.0
  * @url https://github.com/midzer/tobii
  *
  * MIT License
